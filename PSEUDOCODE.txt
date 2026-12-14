@@ -1,0 +1,243 @@
+================================================================================
+SMART EMERGENCY TRAFFIC ROUTING — DIJKSTRA'S ALGORITHM PSEUDOCODE
+Design and Analysis of Algorithms (DAA) / Data Structures & Algorithms (DSA)
+================================================================================
+
+PROBLEM STATEMENT:
+Given a city road network represented as a directed/undirected weighted graph
+G = (V, E), where:
+  - V: Set of junctions / landmarks (vertices)
+  - E: Set of road segments connecting junctions (edges)
+  - w(u, v): Non-negative travel time along road (u, v) in minutes (edge weight >= 0)
+  - S: Emergency vehicle (Ambulance) origin junction (source vertex)
+
+Find the minimum travel time from source S to all other reachable junctions,
+and reconstruct the exact sequence of roads for the fastest emergency corridor.
+
+================================================================================
+DATA STRUCTURES INVENTORY
+================================================================================
+1. Adjacency List:
+   Adj[u] = list of pairs (v, weight) representing outgoing roads from junction u.
+   Space: O(V + E)
+
+2. Min-Priority Queue (Binary Min-Heap):
+   PQ = Min-Heap storing elements (tentative_travel_time, junction_id),
+   keyed on tentative_travel_time.
+   Operations:
+     - heappush(): O(log V)
+     - heappop():  O(log V)
+
+3. Distance Map:
+   Dist[v] = Minimum known cumulative travel time from S to v.
+   Initialized to Infinity (inf) for all v in V, Dist[S] = 0.
+   Space: O(V)
+
+4. Predecessor Map (Parent Pointers):
+   Parent[v] = Previous junction on the shortest path leading to v.
+   Initialized to NULL for all v in V.
+   Space: O(V)
+
+================================================================================
+ALGORITHM 1: DIJKSTRA'S SHORTEST PATH ALGORITHM (MIN-HEAP IMPLEMENTATION)
+================================================================================
+
+Algorithm: DIJKSTRA_SHORTEST_PATH(Graph G, Source S)
+Input:
+    G = (V, E, w) : City graph with non-negative edge weights w(u, v) >= 0
+    S             : Source junction where emergency vehicle is stationed
+Output:
+    Dist          : Array/Map of minimum travel times from S to every junction
+    Parent        : Array/Map of predecessor pointers for path reconstruction
+
+BEGIN
+    // Step 1: Initialization
+    FOR EACH vertex v in V DO
+        Dist[v]   <- INFINITY
+        Parent[v] <- NULL
+    END FOR
+
+    Dist[S] <- 0
+    PQ      <- Empty Min-Priority Queue
+
+    // Insert source node with travel time 0
+    PUSH(PQ, (0, S))
+
+    // Step 2: Greedy Settlement Loop
+    WHILE PQ is NOT EMPTY DO
+        // Extract junction with the minimum tentative travel time
+        (current_dist, u) <- POP_MIN(PQ)
+
+        // Lazy deletion check: Skip outdated/stale heap entries
+        IF current_dist > Dist[u] THEN
+            CONTINUE
+        END IF
+
+        // Step 3: Edge Relaxation for all adjacent roads
+        FOR EACH (v, weight) in Adj[u] DO
+            IF weight < 0 THEN
+                ERROR("Negative road travel time detected. Dijkstra requires w >= 0.")
+            END IF
+
+            tentative_dist <- Dist[u] + weight
+
+            // Relaxation condition
+            IF tentative_dist < Dist[v] THEN
+                Dist[v]   <- tentative_dist
+                Parent[v] <- u
+                PUSH(PQ, (tentative_dist, v))
+            END IF
+        END FOR
+    END WHILE
+
+    RETURN (Dist, Parent)
+END
+
+================================================================================
+ALGORITHM 2: SHORTEST EMERGENCY PATH RECONSTRUCTION (BACKTRACKING)
+================================================================================
+
+Algorithm: RECONSTRUCT_PATH(Parent, Source S, Destination D)
+Input:
+    Parent : Predecessor map computed by Dijkstra
+    S      : Starting junction (Ambulance origin)
+    D      : Target destination (Hospital / Crash Site)
+Output:
+    Path   : Ordered list of junctions [S -> ... -> D] representing fastest corridor
+
+BEGIN
+    // If destination is the source itself
+    IF S == D THEN
+        RETURN [S]
+    END IF
+
+    // If destination is unreachable (no incoming path from source)
+    IF Parent[D] == NULL THEN
+        RETURN NULL    // Flagged as "UNREACHABLE"
+    END IF
+
+    Path <- Empty List
+    curr <- D
+
+    // Backtrack from destination to source using parent pointers
+    WHILE curr != NULL DO
+        APPEND(Path, curr)
+        IF curr == S THEN
+            BREAK
+        END IF
+        curr <- Parent[curr]
+    END WHILE
+
+    // Verify valid path reaches source
+    IF Path[LAST] != S THEN
+        RETURN NULL    // Disconnected graph component
+    END IF
+
+    // Reverse list to get order from Source to Destination
+    REVERSE(Path)
+
+    RETURN Path
+END
+
+================================================================================
+ALGORITHM 3: DYNAMIC TRAFFIC CONGESTION REROUTING
+================================================================================
+
+Algorithm: UPDATE_TRAFFIC_AND_REROUTE(Graph G, Junction u, Junction v, NewTravelTime w_new, Source S, Target T)
+Input:
+    G                   : City graph
+    u, v                : Endpoints of congested road
+    w_new               : New travel time under congestion (w_new >= 0)
+    S                   : Ambulance location
+    T                   : Hospital destination
+Output:
+    UpdatedOptimalRoute : Newly calculated shortest path avoiding traffic bottleneck
+
+BEGIN
+    // Update road weight in adjacency list
+    UPDATE_EDGE_WEIGHT(G, u, v, w_new)
+    UPDATE_EDGE_WEIGHT(G, v, u, w_new)   // Bidirectional road
+
+    // Recompute shortest paths with modified graph
+    (Dist, Parent) <- DIJKSTRA_SHORTEST_PATH(G, S)
+
+    // Reconstruct updated optimal corridor
+    UpdatedOptimalRoute <- RECONSTRUCT_PATH(Parent, S, T)
+
+    RETURN (Dist[T], UpdatedOptimalRoute)
+END
+
+================================================================================
+LINE-BY-LINE COMPLEXITY ANALYSIS (DAA VIVA REFERENCE)
+================================================================================
+
+1. TIME COMPLEXITY DERIVATION:
+   - Initialization (Dist & Parent arrays):
+     O(V) operations.
+
+   - Priority Queue Operations:
+     * Each vertex is extracted from the min-heap at most once:
+       V * O(log V) = O(V log V)
+     * Each road edge (u, v) is relaxed at most once (or twice for undirected):
+       E * O(log V) = O(E log V)
+     * Total Heap Time = O(V log V + E log V) = O((V + E) log V)
+
+   - Path Reconstruction:
+     * Backtracking via parent pointers traverses at most V vertices:
+       O(V) time.
+
+   -----------------------------------------------------------------------------
+   TOTAL TIME COMPLEXITY: O((V + E) log V)
+   -----------------------------------------------------------------------------
+
+2. SPACE COMPLEXITY DERIVATION:
+   - Adjacency List representation of City Network: O(V + E)
+   - Min-Heap Priority Queue:                      O(V) (at most O(E) with stale entries)
+   - Tentative Distances Array (Dist):             O(V)
+   - Predecessor Array (Parent):                   O(V)
+   - Reconstructed Path Array:                     O(V)
+
+   -----------------------------------------------------------------------------
+   TOTAL SPACE COMPLEXITY: O(V + E)
+   -----------------------------------------------------------------------------
+
+================================================================================
+DRY RUN TRACE EXAMPLE (SCENARIO 01: NORMAL EMERGENCY)
+================================================================================
+Network:
+  Junctions: A (Central), B (Market), C (Trauma Center), D (East), E (City Hospital)
+  Roads & Travel Times:
+    (A, B) = 4 min
+    (A, C) = 2 min
+    (B, C) = 1 min
+    (B, D) = 5 min
+    (C, D) = 8 min
+    (C, E) = 10 min
+    (D, E) = 2 min
+  Source: A | Destination: E
+
+Execution Steps:
+  1. Initialize: Dist[A]=0, Dist[B..E]=inf. Push (0, A) to Heap.
+  2. Pop (0, A): Relax neighbors:
+     - Dist[C] becomes 0 + 2 = 2. Parent[C] = A. Push (2, C).
+     - Dist[B] becomes 0 + 4 = 4. Parent[B] = A. Push (4, B).
+  3. Pop (2, C): Relax neighbors:
+     - Dist[B] becomes min(4, 2 + 1) = 3. Parent[B] = C. Push (3, B).
+     - Dist[D] becomes min(inf, 2 + 8) = 10. Parent[D] = C. Push (10, D).
+     - Dist[E] becomes min(inf, 2 + 10) = 12. Parent[E] = C. Push (12, E).
+  4. Pop (3, B): Relax neighbors:
+     - Dist[D] becomes min(10, 3 + 5) = 8. Parent[D] = B. Push (8, D).
+  5. Pop (4, B): Stale entry (4 > Dist[B]=3). Skipped in O(1).
+  6. Pop (8, D): Relax neighbors:
+     - Dist[E] becomes min(12, 8 + 2) = 10. Parent[E] = D. Push (10, E).
+  7. Pop (10, D): Stale entry (10 > Dist[D]=8). Skipped in O(1).
+  8. Pop (10, E): Destination reached with minimum time = 10 min.
+  9. Pop (12, E): Stale entry (12 > Dist[E]=10). Skipped in O(1).
+ 10. Queue Empty.
+
+Path Backtracking from E:
+  E -> Parent[E]=D -> Parent[D]=B -> Parent[B]=C -> Parent[C]=A -> Parent[A]=NULL
+  Reverse Path: [A -> C -> B -> D -> E]
+  Display: Central Junction -> Trauma Center -> Market Junction -> East Junction -> City Hospital
+  Total Travel Time: 10 minutes.
+================================================================================

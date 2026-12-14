@@ -1,0 +1,23 @@
+{
+  "name": "smart-emergency-traffic-routing",
+  "version": "1.0.0",
+  "description": "Smart Emergency Traffic Routing — Shortest Path via Dijkstra's Algorithm for DAA Hackathon",
+  "main": "main.py",
+  "scripts": {
+    "start": "python main.py",
+    "dev": "python main.py",
+    "cli": "python main.py --cli",
+    "all": "python main.py --all",
+    "test": "python -m unittest tests/test_dijkstra.py -v"
+  },
+  "keywords": [
+    "daa",
+    "dsa",
+    "dijkstra",
+    "shortest-path",
+    "emergency-routing",
+    "traffic-management"
+  ],
+  "author": "",
+  "license": "MIT"
+}

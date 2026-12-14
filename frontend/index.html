@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Emergency Traffic Routing — Dijkstra's Algorithm</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- =========================================================================
+       1. NAVIGATION HEADER
+       ========================================================================= -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="#planner" class="nav-brand">
+        <span class="brand-icon">🚨</span>
+        <div class="brand-text-group">
+          <span class="brand-name">SMART ROUTE</span>
+          <span class="brand-tagline">Emergency Route Planning</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#planner" class="nav-link">Route Planner</a>
+        <a href="#scenarios" class="nav-link">Scenarios</a>
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#complexity" class="nav-link">Complexity</a>
+      </nav>
+
+      <div class="nav-status">
+        <span class="status-dot"></span>
+        <span class="status-text">Dijkstra Engine • Ready</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       2. MAIN ROUTE PLANNER SECTION
+       ========================================================================= -->
+  <main class="section-planner" id="planner">
+    <div class="section-container">
+
+      <!-- SECTION 1: ROUTE PLANNER CONTROLS (ABOVE THE MAP) -->
+      <div class="planner-header-box">
+        <div class="planner-title-group">
+          <h1 class="planner-title">Plan Emergency Route</h1>
+          <p class="planner-subtitle">
+            Find the minimum travel-time corridor across the city road network.
+          </p>
+        </div>
+
+        <div class="planner-control-bar">
+          <div class="control-field">
+            <label class="field-label" for="sourceSelect">AMBULANCE LOCATION (ORIGIN)</label>
+            <select id="sourceSelect" class="select-box"></select>
+          </div>
+
+          <div class="control-arrow">→</div>
+
+          <div class="control-field">
+            <label class="field-label" for="targetSelect">EMERGENCY DESTINATION</label>
+            <select id="targetSelect" class="select-box"></select>
+          </div>
+
+          <button id="btnCalculate" class="btn-calculate">
+            Find Fastest Route →
+          </button>
+        </div>
+      </div>
+
+      <!-- SECTION 2: CITY ROAD NETWORK (MAIN VISUAL ELEMENT) -->
+      <div class="map-card-wrapper">
+        <div class="map-toolbar">
+          <div class="map-title-bar">
+            <span class="map-indicator"></span>
+            <span class="map-title-text" id="mapTitleText">City Road Network</span>
+          </div>
+          <div class="map-legend">
+            <span class="legend-item"><span class="legend-swatch swatch-green"></span> Fastest Emergency Route</span>
+            <span class="legend-item"><span class="legend-swatch swatch-amber"></span> Congested Road</span>
+            <span class="legend-item"><span class="legend-swatch swatch-closed"></span> Closed Road</span>
+            <span class="legend-item"><span class="legend-swatch swatch-gray"></span> Normal Road</span>
+          </div>
+        </div>
+
+        <div class="map-canvas-box">
+          <svg id="cityMapSvg" class="city-svg-map"></svg>
+          <div class="map-floating-tip">💡 Click landmark for destination • Double-click to station Ambulance • Click road badge to select</div>
+        </div>
+      </div>
+
+      <!-- SECTION 3: FASTEST ROUTE RESULT CARD -->
+      <div class="result-container" id="resultContainer">
+        <div class="result-top">
+          <div class="result-badge-group">
+            <span class="result-badge-tag">FASTEST EMERGENCY CORRIDOR</span>
+            <span class="result-verified-text" id="resultVerified">Route verified across 5 junctions.</span>
+          </div>
+          <div class="result-time-badge">
+            <span class="time-num" id="resultTime">10</span>
+            <span class="time-unit">min</span>
+          </div>
+        </div>
+
+        <div class="result-corridor" id="resultCorridor">
+          Central Junction → Trauma Center → Market Junction → East Junction → City Hospital
+        </div>
+
+        <!-- Segment Breakdown Table -->
+        <div class="breakdown-wrap" id="breakdownWrap">
+          <div class="breakdown-title">CORRIDOR BREAKDOWN</div>
+          <div class="breakdown-chips" id="breakdownChips">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <div class="result-subtext" id="resultSubtext">
+          Minimum travel-time corridor calculated by Dijkstra's shortest path algorithm.
+        </div>
+      </div>
+
+      <!-- =========================================================================
+           3. PROGRESSIVE DISCLOSURE ACTION CONTROLS (TABS)
+           ========================================================================= -->
+      <div class="tools-nav-bar">
+        <button class="tool-tab-btn" data-panel="whyPanel" id="tabWhy">
+          💡 Why This Route?
+        </button>
+        <button class="tool-tab-btn" data-panel="stepPanel" id="tabStep">
+          ▶ Step-by-Step
+        </button>
+        <button class="tool-tab-btn" data-panel="trafficPanel" id="tabTraffic">
+          🚦 Traffic Conditions
+        </button>
+        <button class="tool-tab-btn" data-panel="closurePanel" id="tabClosure">
+          🚧 Road Closure
+        </button>
+        <button class="tool-tab-btn" data-panel="comparePanel" id="tabCompare">
+          📊 Compare Routes
+        </button>
+        <button class="tool-tab-btn" data-panel="statsPanel" id="tabStats">
+          ⚡ Algorithm Stats
+        </button>
+      </div>
+
+      <!-- EXPANDABLE PANEL 1: WHY THIS ROUTE? -->
+      <div class="expand-panel" id="whyPanel" style="display: none;">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-icon">💡</span>
+            <h3>DIJKSTRA'S ROUTING DECISION</h3>
+          </div>
+          <button class="btn-close-panel" data-close="whyPanel">✕ Close</button>
+        </div>
+        <div class="panel-body">
+          <p class="panel-lead">
+            Dijkstra's algorithm evaluates cumulative travel times across all reachable city paths to prove global optimality:
+          </p>
+          <div class="why-routes-grid" id="whyRoutesGrid">
+            <!-- Dynamic comparison items generated by JS -->
+          </div>
+          <div class="why-note-box">
+            <strong>Key Algorithmic Principle:</strong> Dijkstra does not perform a brute-force search of every possible combination. Instead, it greedily extracts the vertex with the smallest tentative travel time from the binary Min-Heap and relaxes its neighboring edges in $O((V + E) \log V)$ time.
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPANDABLE PANEL 2: STEP-BY-STEP DIJKSTRA MODE -->
+      <div class="expand-panel" id="stepPanel" style="display: none;">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-icon">▶</span>
+            <h3>STEP-BY-STEP DIJKSTRA TRACER</h3>
+          </div>
+          <button class="btn-close-panel" data-close="stepPanel">✕ Close</button>
+        </div>
+        <div class="panel-body">
+          <div class="viz-toolbar">
+            <div class="viz-actions">
+              <button id="btnPrevStep" class="btn-viz">◀ Previous Step</button>
+              <button id="btnPlayStep" class="btn-viz btn-viz-play">▶ Auto Play</button>
+              <button id="btnNextStep" class="btn-viz">Next Step ▶</button>
+              <button id="btnResetStep" class="btn-viz">↺ Reset</button>
+            </div>
+            <div class="viz-step-tag" id="stepCounter">Step 0 / 0</div>
+          </div>
+
+          <div class="viz-metrics-row">
+            <div class="metric-box">
+              <span class="m-lbl">CURRENT JUNCTION</span>
+              <span class="m-val text-cyan" id="vizNode">Central Junction</span>
+            </div>
+            <div class="metric-box">
+              <span class="m-lbl">CURRENT DISTANCE</span>
+              <span class="m-val text-green" id="vizDist">0 min</span>
+            </div>
+            <div class="metric-box">
+              <span class="m-lbl">RELAXED ROADS</span>
+              <span class="m-val text-amber" id="vizRelaxed">Market Junction, Trauma Center</span>
+            </div>
+          </div>
+
+          <div class="viz-heap-card">
+            <span class="m-lbl">MIN-HEAP PRIORITY QUEUE <code>(travel_time, junction)</code></span>
+            <div class="heap-tags-list" id="vizHeap">Empty</div>
+          </div>
+
+          <div class="viz-narration-box" id="vizNarration">
+            Click <strong>"Next Step"</strong> or <strong>"Auto Play"</strong> to walk through Dijkstra's execution step-by-step.
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPANDABLE PANEL 3: TRAFFIC CONDITIONS SIMULATION -->
+      <div class="expand-panel" id="trafficPanel" style="display: none;">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-icon">🚦</span>
+            <h3>TRAFFIC CONDITIONS SIMULATION</h3>
+          </div>
+          <button class="btn-close-panel" data-close="trafficPanel">✕ Close</button>
+        </div>
+        <div class="panel-body">
+          <div class="traffic-controls-grid">
+            <div class="traffic-field">
+              <label class="traffic-label" for="edgeSelect">SELECT ROAD</label>
+              <select id="edgeSelect" class="select-box"></select>
+            </div>
+
+            <div class="traffic-field">
+              <label class="traffic-label">TRAFFIC CONDITIONS</label>
+              <div class="preset-buttons">
+                <button class="btn-preset active" data-mult="1.0">Normal (5 min)</button>
+                <button class="btn-preset btn-preset-heavy" data-mult="2.0">Heavy (10 min)</button>
+                <button class="btn-preset btn-preset-severe" data-mult="4.0">Severe (20 min)</button>
+              </div>
+            </div>
+
+            <div class="traffic-field">
+              <label class="traffic-label">TRAVEL TIME</label>
+              <div class="input-unit-wrap">
+                <input type="number" id="edgeWeightInput" min="1" step="1" value="5">
+                <span class="unit-text">min</span>
+              </div>
+            </div>
+
+            <div class="traffic-action">
+              <button id="btnRecalculate" class="btn-recalculate">
+                Recalculate Route
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Traffic Alert Toast -->
+          <div class="traffic-toast-banner" id="trafficToast" style="display: none;">
+            <span class="toast-dot"></span>
+            <div class="toast-message" id="trafficToastText">
+              Traffic conditions updated on the selected road. Dijkstra recalculated edge weights and selected the updated optimal corridor.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPANDABLE PANEL 4: ROAD CLOSURE & DETOUR -->
+      <div class="expand-panel" id="closurePanel" style="display: none;">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-icon">🚧</span>
+            <h3>ROAD CLOSURE & EMERGENCY DETOUR</h3>
+          </div>
+          <button class="btn-close-panel" data-close="closurePanel">✕ Close</button>
+        </div>
+        <div class="panel-body">
+          <p class="panel-lead">
+            Simulate emergency road closures (e.g. accidents, fallen trees, flooded underpasses) to demonstrate how Dijkstra recalculates detours in real time:
+          </p>
+          <div class="closure-controls-row">
+            <div class="closure-field">
+              <label class="traffic-label" for="closeEdgeSelect">SELECT ROAD TO CLOSE</label>
+              <select id="closeEdgeSelect" class="select-box"></select>
+            </div>
+            <button id="btnCloseRoad" class="btn-close-road">
+              🚧 Close Road
+            </button>
+            <button id="btnReopenAll" class="btn-reopen-roads">
+              ✅ Reopen All Roads
+            </button>
+          </div>
+
+          <div class="closure-alert-box" id="closureAlert" style="display: none;">
+            <!-- Dynamic closure alert -->
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPANDABLE PANEL 5: ROUTE COMPARISON -->
+      <div class="expand-panel" id="comparePanel" style="display: none;">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-icon">📊</span>
+            <h3>COMPARE CANDIDATE ROUTES</h3>
+          </div>
+          <button class="btn-close-panel" data-close="comparePanel">✕ Close</button>
+        </div>
+        <div class="panel-body">
+          <div class="compare-table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Destination</th>
+                  <th>Travel Time</th>
+                  <th>Corridor Route</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="compareTableBody">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPANDABLE PANEL 6: ALGORITHM STATS & COMPLEXITY -->
+      <div class="expand-panel" id="statsPanel" style="display: none;">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-icon">⚡</span>
+            <h3>ALGORITHM METRICS & STATS</h3>
+          </div>
+          <button class="btn-close-panel" data-close="statsPanel">✕ Close</button>
+        </div>
+        <div class="panel-body">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="s-label">JUNCTIONS (|V|)</span>
+              <span class="s-value" id="statNodes">5</span>
+            </div>
+            <div class="stat-card">
+              <span class="s-label">ROAD SEGMENTS (|E|)</span>
+              <span class="s-value" id="statEdges">7</span>
+            </div>
+            <div class="stat-card">
+              <span class="s-label">SHORTEST TRAVEL TIME</span>
+              <span class="s-value text-green" id="statTravelTime">10 min</span>
+            </div>
+            <div class="stat-card">
+              <span class="s-label">CORRIDOR LENGTH</span>
+              <span class="s-value" id="statPathLen">5 junctions</span>
+            </div>
+            <div class="stat-card">
+              <span class="s-label">TIME COMPLEXITY</span>
+              <span class="s-value">O((V + E) log V)</span>
+            </div>
+            <div class="stat-card">
+              <span class="s-label">SPACE COMPLEXITY</span>
+              <span class="s-value">O(V + E)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       4. FOUR DEMO SCENARIOS SECTION
+       ========================================================================= -->
+  <section class="section-scenarios" id="scenarios">
+    <div class="section-container">
+      
+      <div class="section-header">
+        <h2 class="section-title">Emergency Scenarios</h2>
+        <p class="section-subtitle">
+          Test how Dijkstra's algorithm solves different city traffic challenges.
+        </p>
+      </div>
+
+      <div class="scenarios-row">
+        
+        <div class="scenario-box active" data-demo="demo1" id="scDemo1">
+          <div class="sc-num">01</div>
+          <div class="sc-title">Normal Emergency Response</div>
+          <p class="sc-desc">
+            Ambulance dispatched from Central Junction to City Hospital. Dijkstra evaluates intermediate roads to determine the optimal corridor (10 min).
+          </p>
+          <div class="sc-cta">Load Scenario →</div>
+        </div>
+
+        <div class="scenario-box" data-demo="demo2" id="scDemo2">
+          <div class="sc-num">02</div>
+          <div class="sc-title">Alternative Route Evaluation</div>
+          <p class="sc-desc">
+            Direct Highway has a 15-min speed bottleneck. Dijkstra selects the 3-road Local Corridor (6 min), proving it minimizes time over road count.
+          </p>
+          <div class="sc-cta">Load Scenario →</div>
+        </div>
+
+        <div class="scenario-box" data-demo="demo3" id="scDemo3">
+          <div class="sc-num">03</div>
+          <div class="sc-title">Traffic Congestion Incident</div>
+          <p class="sc-desc">
+            Heavy traffic strikes Market Junction ↔ City Hospital (20 min). Dijkstra dynamically reroutes the ambulance via Trauma Center (8 min).
+          </p>
+          <div class="sc-cta">Load Scenario →</div>
+        </div>
+
+        <div class="scenario-box" data-demo="demo4" id="scDemo4">
+          <div class="sc-num">04</div>
+          <div class="sc-title">Unreachable Facility</div>
+          <p class="sc-desc">
+            Bridge collapse isolates Island Clinic. The routing engine safely flags unreachable locations without crashing.
+          </p>
+          <div class="sc-cta">Load Scenario →</div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       5. HOW DIJKSTRA POWERS IT (REAL-WORLD -> DSA MAPPING)
+       ========================================================================= -->
+  <section class="section-how" id="how-it-works">
+    <div class="section-container">
+      
+      <div class="section-header">
+        <h2 class="section-title">How Dijkstra Powers the Routing</h2>
+        <p class="section-subtitle">
+          Translating physical city traffic networks into mathematical graph data structures.
+        </p>
+      </div>
+
+      <div class="pipeline-flow-card">
+        <div class="pipeline-step">
+          <span class="p-num">1</span>
+          <span class="p-title">GRAPH (V, E)</span>
+          <span class="p-sub">City network topology</span>
+        </div>
+        <div class="p-arrow">→</div>
+        <div class="pipeline-step">
+          <span class="p-num">2</span>
+          <span class="p-title">ADJACENCY LIST</span>
+          <span class="p-sub">O(V + E) representation</span>
+        </div>
+        <div class="p-arrow">→</div>
+        <div class="pipeline-step">
+          <span class="p-num">3</span>
+          <span class="p-title">MIN-HEAP</span>
+          <span class="p-sub">Priority queue O(log V)</span>
+        </div>
+        <div class="p-arrow">→</div>
+        <div class="pipeline-step">
+          <span class="p-num">4</span>
+          <span class="p-title">EDGE RELAXATION</span>
+          <span class="p-sub">dist[u] + w &lt; dist[v]</span>
+        </div>
+        <div class="p-arrow">→</div>
+        <div class="pipeline-step">
+          <span class="p-num">5</span>
+          <span class="p-title">PARENT MAP</span>
+          <span class="p-sub">Predecessor pointers</span>
+        </div>
+        <div class="p-arrow">→</div>
+        <div class="pipeline-step">
+          <span class="p-num">6</span>
+          <span class="p-title">SHORTEST PATH</span>
+          <span class="p-sub">Fastest emergency route</span>
+        </div>
+      </div>
+
+      <div class="mapping-grid">
+        <div class="map-item-card">
+          <div class="m-icon">🚦</div>
+          <div class="m-real">City Junction</div>
+          <div class="m-arrow">↓</div>
+          <div class="m-dsa">Vertex (V)</div>
+          <p class="m-desc">Physical road intersections where vehicles make routing decisions.</p>
+        </div>
+
+        <div class="map-item-card">
+          <div class="m-icon">🛣️</div>
+          <div class="m-real">Road Segment</div>
+          <div class="m-arrow">↓</div>
+          <div class="m-dsa">Edge (E)</div>
+          <p class="m-desc">Direct road corridors connecting two adjacent city junctions.</p>
+        </div>
+
+        <div class="map-item-card">
+          <div class="m-icon">⏱️</div>
+          <div class="m-real">Travel Time (min)</div>
+          <div class="m-arrow">↓</div>
+          <div class="m-dsa">Edge Weight (w ≥ 0)</div>
+          <p class="m-desc">Dynamic traversal time affected by traffic density and road conditions.</p>
+        </div>
+
+        <div class="map-item-card">
+          <div class="m-icon">🚑</div>
+          <div class="m-real">Ambulance Location</div>
+          <div class="m-arrow">↓</div>
+          <div class="m-dsa">Source Node (S)</div>
+          <p class="m-desc">Dispatch starting location initialized with tentative travel time = 0 min.</p>
+        </div>
+
+        <div class="map-item-card">
+          <div class="m-icon">🟢</div>
+          <div class="m-real">Fastest Corridor</div>
+          <div class="m-arrow">↓</div>
+          <div class="m-dsa">Shortest Path Tree</div>
+          <p class="m-desc">Sequence of parent pointers minimizing total cumulative travel time.</p>
+        </div>
+
+        <div class="map-item-card">
+          <div class="m-icon">⚡</div>
+          <div class="m-real">Routing Engine</div>
+          <div class="m-arrow">↓</div>
+          <div class="m-dsa">Binary Min-Heap</div>
+          <p class="m-desc">Greedy optimization running in $O((V + E) \log V)$ using pure Python <code>heapq</code>.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       6. COMPLEXITY SPECIFICATIONS
+       ========================================================================= -->
+  <section class="section-complexity" id="complexity">
+    <div class="section-container">
+      
+      <div class="section-header">
+        <h2 class="section-title">Complexity & Implementation</h2>
+        <p class="section-subtitle">
+          Pure algorithmic implementation without external routing libraries.
+        </p>
+      </div>
+
+      <div class="complexity-cards-row">
+        
+        <div class="comp-card">
+          <div class="comp-type">TIME COMPLEXITY</div>
+          <div class="comp-value">O((V + E) log V)</div>
+          <div class="comp-body">
+            • $V$ Min-Heap extractions: $O(V \log V)$<br>
+            • $E$ Edge relaxations: $O(E \log V)$<br>
+            • Path reconstruction: $O(V)$ backtracks<br>
+            • Total Time: <strong>$O((V + E) \log V)$</strong>
+          </div>
+        </div>
+
+        <div class="comp-card">
+          <div class="comp-type">SPACE COMPLEXITY</div>
+          <div class="comp-value">O(V + E)</div>
+          <div class="comp-body">
+            • Adjacency List: $O(V + E)$ network storage<br>
+            • Min-Heap Priority Queue: $O(V)$<br>
+            • Distance Array: $O(V)$<br>
+            • Parent Map: $O(V)$
+          </div>
+        </div>
+
+        <div class="comp-card">
+          <div class="comp-type">DATA STRUCTURES</div>
+          <div class="comp-value">Pure Python 3</div>
+          <div class="comp-body">
+            • <strong>Adjacency List:</strong> <code>dict[str, list[tuple[str, float]]]</code><br>
+            • <strong>Priority Queue:</strong> <code>heapq</code> (Binary Min-Heap)<br>
+            • <strong>Predecessors:</strong> Parent backtracking dictionary<br>
+            • <strong>Validation:</strong> Strict non-negative weight checks ($w \ge 0$)
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       7. FOOTER
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="f-icon">🚨</span>
+        <span class="f-name">SMART ROUTE</span>
+        <span class="f-sub">— Smart Emergency Traffic Routing System</span>
+      </div>
+      <div class="footer-nav">
+        <a href="#planner">Route Planner</a>
+        <a href="#scenarios">Scenarios</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#complexity">Complexity</a>
+      </div>
+      <div class="footer-meta">
+        DAA / DSA Hackathon Working Prototype • Built with Python 3 & Dijkstra's Algorithm
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

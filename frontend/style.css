@@ -1,0 +1,1614 @@
+/* ==========================================================================
+   SMART ROUTE — EMERGENCY TRAFFIC ROUTING STYLESHEET
+   Aesthetic: Warm Off-White / Soft Stone Editorial Design
+   DAA / DSA Hackathon Project
+   ========================================================================== */
+
+:root {
+  /* Core Warm Stone Color Palette */
+  --bg-stone: #F4F1EA;
+  --bg-card: #FFFFFF;
+  --bg-card-alt: #EFECE5;
+  --bg-card-subtle: #F9F8F5;
+
+  /* Typography Colors */
+  --text-primary: #17211B;
+  --text-secondary: #647067;
+  --text-dim: #8A968D;
+  --text-light: #FFFFFF;
+
+  /* Accent & State Colors */
+  --color-road: #C8CEC7;
+  --color-road-subtle: #DDE1DA;
+  --color-route-green: #176B5B;        /* Fastest route ONLY */
+  --color-route-green-bg: #E7F3EF;
+  --color-emergency-orange: #E4572E;   /* Emergency vehicle & severe alerts */
+  --color-emergency-bg: #FCEEE9;
+  --color-hospital-red: #C94C4C;       /* Hospital landmarks */
+  --color-traffic-amber: #D89B32;      /* Congestion warnings */
+  --color-traffic-bg: #FBF4E8;
+  --color-closed-road: #94A3B8;        /* Closed road */
+
+  /* Borders & Shadows */
+  --border-color: #D9DDD6;
+  --border-dark: #B8C0B6;
+  --shadow-sm: 0 1px 3px rgba(23, 33, 27, 0.05);
+  --shadow-md: 0 4px 16px rgba(23, 33, 27, 0.08);
+  --shadow-lg: 0 10px 30px rgba(23, 33, 27, 0.10);
+
+  /* Fonts */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Sizing & Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+}
+
+/* ==========================================================================
+   RESET & BASE TYPOGRAPHY
+   ========================================================================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-stone);
+  color: var(--text-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* ==========================================================================
+   1. NAVBAR
+   ========================================================================== */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(244, 241, 234, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-color);
+  padding: 14px 0;
+}
+
+.nav-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.brand-icon {
+  font-size: 1.35rem;
+}
+
+.brand-text-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.brand-tagline {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.nav-links {
+  display: flex;
+  gap: 28px;
+}
+
+.nav-link {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: color 0.15s ease;
+}
+
+.nav-link:hover {
+  color: var(--color-route-green);
+}
+
+.nav-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-route-green-bg);
+  border: 1px solid rgba(23, 107, 91, 0.25);
+  padding: 6px 14px;
+  border-radius: 20px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--color-route-green);
+  border-radius: 50%;
+  animation: pulseBeacon 2s infinite;
+}
+
+@keyframes pulseBeacon {
+  0% { transform: scale(0.85); opacity: 0.7; }
+  50% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(0.85); opacity: 0.7; }
+}
+
+.status-text {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-route-green);
+  letter-spacing: 0.02em;
+}
+
+/* ==========================================================================
+   COMMON SECTION WRAPPER & HEADERS
+   ========================================================================== */
+.section-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 40px 28px 60px;
+}
+
+.section-header {
+  margin-bottom: 30px;
+}
+
+.section-title {
+  font-size: 1.95rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.section-subtitle {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  max-width: 700px;
+}
+
+/* ==========================================================================
+   2. SECTION 1: ROUTE PLANNER CONTROLS (ABOVE MAP)
+   ========================================================================== */
+.section-planner {
+  background: var(--bg-stone);
+}
+
+.planner-header-box {
+  margin-bottom: 24px;
+}
+
+.planner-title-group {
+  margin-bottom: 18px;
+}
+
+.planner-title {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.planner-subtitle {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+}
+
+.planner-control-bar {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
+}
+
+.control-field {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.select-box {
+  width: 100%;
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.select-box:focus {
+  border-color: var(--color-route-green);
+  background: #FFFFFF;
+}
+
+.control-arrow {
+  font-size: 1.4rem;
+  color: var(--text-dim);
+  font-weight: 700;
+  padding-top: 18px;
+}
+
+.btn-calculate {
+  background: var(--color-route-green);
+  color: #FFFFFF;
+  border: none;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 13px 26px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 18px;
+  white-space: nowrap;
+}
+
+.btn-calculate:hover {
+  background: #115346;
+  box-shadow: 0 4px 12px rgba(23, 107, 91, 0.25);
+}
+
+/* ==========================================================================
+   3. SECTION 2: CITY ROAD NETWORK (MAP CONTAINER)
+   ========================================================================== */
+.map-card-wrapper {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.map-toolbar {
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border-color);
+  background: #FAF8F5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.map-title-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.map-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-route-green);
+}
+
+.map-title-text {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+}
+
+.map-legend {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.legend-swatch {
+  width: 14px;
+  height: 5px;
+  border-radius: 2px;
+}
+
+.swatch-green { background: var(--color-route-green); }
+.swatch-amber { background: var(--color-emergency-orange); }
+.swatch-closed { background: #64748B; }
+.swatch-gray { background: var(--color-road); }
+
+.map-canvas-box {
+  position: relative;
+  width: 100%;
+  height: clamp(480px, 60vh, 660px);
+  background-color: #F8F6F0;
+  background-image: 
+    linear-gradient(rgba(217, 221, 214, 0.45) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(217, 221, 214, 0.45) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.city-svg-map {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.map-floating-tip {
+  position: absolute;
+  bottom: 14px;
+  left: 18px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--border-color);
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   SVG ROAD MAP & LANDMARK GRAPHICS
+   ========================================================================== */
+.svg-road-base {
+  stroke: var(--color-road);
+  stroke-width: 16;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.3s ease, stroke-width 0.3s ease;
+}
+
+.svg-road-center {
+  stroke: #FFFFFF;
+  stroke-width: 2.5;
+  stroke-dasharray: 6 6;
+  stroke-linecap: round;
+}
+
+/* Selected Fastest Route (Deep Green ONLY) */
+.svg-road-base.route-active {
+  stroke: var(--color-route-green);
+  stroke-width: 20;
+}
+
+.svg-road-center.route-active {
+  stroke: #A7F3D0;
+  stroke-width: 4;
+  stroke-dasharray: none;
+}
+
+/* Congested Road */
+.svg-road-base.congested {
+  stroke: #F87171;
+}
+
+.svg-road-center.congested {
+  stroke: #7F1D1D;
+  stroke-width: 3.5;
+}
+
+/* Closed Road */
+.svg-road-base.closed {
+  stroke: #64748B;
+  stroke-opacity: 0.6;
+}
+
+.svg-road-center.closed {
+  stroke: #EF4444;
+  stroke-width: 3;
+  stroke-dasharray: 4 4;
+}
+
+/* Relaxing Road */
+.svg-road-center.relaxing {
+  stroke: var(--color-traffic-amber);
+  stroke-width: 4;
+  stroke-dasharray: 8 4;
+}
+
+/* Road Travel Time Badges */
+.svg-badge-box {
+  fill: #FFFFFF;
+  stroke: var(--border-color);
+  stroke-width: 1.5;
+  rx: 5;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.08));
+}
+
+.svg-badge-box.route-active {
+  fill: var(--color-route-green);
+  stroke: var(--color-route-green);
+}
+
+.svg-badge-box.closed {
+  fill: #EF4444;
+  stroke: #B91C1C;
+}
+
+.svg-badge-text {
+  fill: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.svg-badge-text.route-active {
+  fill: #FFFFFF;
+}
+
+.svg-badge-text.closed {
+  fill: #FFFFFF;
+}
+
+/* Landmark Markers (Nodes) */
+.svg-node-group {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.svg-node-card {
+  fill: #FFFFFF;
+  stroke: var(--border-dark);
+  stroke-width: 1.5;
+  rx: 8;
+  transition: all 0.2s ease;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.06));
+}
+
+.svg-node-group:hover .svg-node-card {
+  stroke: var(--color-route-green);
+}
+
+.svg-node-card.source {
+  fill: #FFFFFF;
+  stroke: var(--color-emergency-orange);
+  stroke-width: 2.5;
+}
+
+.svg-node-card.target {
+  fill: #FFFFFF;
+  stroke: var(--color-hospital-red);
+  stroke-width: 2.5;
+}
+
+.svg-node-card.route-node {
+  stroke: var(--color-route-green);
+  stroke-width: 2;
+}
+
+.svg-node-title {
+  fill: var(--text-primary);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 11.5px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.svg-node-subtitle {
+  fill: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.svg-ambulance-tag {
+  fill: var(--color-emergency-orange);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* ==========================================================================
+   4. SECTION 3: FASTEST ROUTE RESULT CARD
+   ========================================================================== */
+.result-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-left: 5px solid var(--color-route-green);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.result-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.result-badge-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.result-badge-tag {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--color-route-green);
+}
+
+.result-verified-text {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.result-time-badge {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  background: var(--color-route-green-bg);
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+}
+
+.time-num {
+  font-family: var(--font-mono);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--color-route-green);
+}
+
+.time-unit {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-route-green);
+}
+
+.result-corridor {
+  font-family: var(--font-sans);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+/* Breakdown Segment Chips */
+.breakdown-wrap {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.breakdown-title {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.breakdown-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.breakdown-chip {
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.breakdown-chip strong {
+  color: var(--color-route-green);
+  font-family: var(--font-mono);
+}
+
+.breakdown-chip.total-chip {
+  background: var(--color-route-green-bg);
+  border-color: rgba(23, 107, 91, 0.3);
+  font-weight: 800;
+  color: var(--color-route-green);
+}
+
+.result-subtext {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border-color);
+  padding-top: 10px;
+}
+
+/* ==========================================================================
+   5. PROGRESSIVE DISCLOSURE ACTION CONTROLS & EXPANDABLE PANELS
+   ========================================================================== */
+.tools-nav-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.tool-tab-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.tool-tab-btn:hover {
+  background: var(--bg-card-alt);
+  border-color: var(--border-dark);
+}
+
+.tool-tab-btn.active {
+  background: var(--text-primary);
+  color: #FFFFFF;
+  border-color: var(--text-primary);
+}
+
+.expand-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-md);
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+}
+
+.panel-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-icon {
+  font-size: 1.1rem;
+}
+
+.panel-title-group h3 {
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--text-primary);
+}
+
+.btn-close-panel {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.btn-close-panel:hover {
+  color: var(--color-emergency-orange);
+}
+
+.panel-lead {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+
+/* PANEL 1: WHY THIS ROUTE? */
+.why-routes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.why-route-card {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.why-route-card.selected {
+  background: var(--color-route-green-bg);
+  border-color: var(--color-route-green);
+  border-width: 2px;
+}
+
+.why-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.why-route-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.why-route-time {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--text-primary);
+}
+
+.why-route-card.selected .why-route-time {
+  color: var(--color-route-green);
+}
+
+.why-route-path {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.why-route-math {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  border-top: 1px solid var(--border-color);
+  padding-top: 6px;
+  margin-top: 4px;
+}
+
+.why-note-box {
+  background: #FAF8F5;
+  border-left: 4px solid var(--color-route-green);
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* PANEL 2: STEPPER CONTROLS */
+.viz-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+}
+
+.viz-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-viz {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-dark);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-viz:hover:not(:disabled) {
+  background: var(--bg-card-alt);
+}
+
+.btn-viz:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-viz-play {
+  background: var(--color-route-green);
+  color: #FFFFFF;
+  border-color: var(--color-route-green);
+}
+
+.btn-viz-play:hover:not(:disabled) {
+  background: #115346;
+}
+
+.viz-step-tag {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-card-alt);
+  padding: 6px 14px;
+  border-radius: 20px;
+}
+
+.viz-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.metric-box {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.m-lbl {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.m-val {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.text-green { color: var(--color-route-green); }
+.text-cyan { color: #0284C7; }
+.text-amber { color: var(--color-traffic-amber); }
+
+.viz-heap-card {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.heap-tags-list {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  min-height: 36px;
+}
+
+.viz-narration-box {
+  background: #FAF8F5;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--color-route-green);
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+/* PANEL 3: TRAFFIC SIMULATION */
+.traffic-controls-grid {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1.2fr 1.5fr;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.traffic-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.traffic-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.preset-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.btn-preset {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 9px 6px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: center;
+}
+
+.btn-preset:hover {
+  background: var(--bg-card-alt);
+}
+
+.btn-preset.active {
+  background: var(--text-primary);
+  color: #FFFFFF;
+  border-color: var(--text-primary);
+}
+
+.input-unit-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-unit-wrap input {
+  width: 100%;
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 9px 36px 9px 12px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  outline: none;
+}
+
+.input-unit-wrap input:focus {
+  border-color: var(--color-route-green);
+  background: #FFFFFF;
+}
+
+.unit-text {
+  position: absolute;
+  right: 12px;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.btn-recalculate {
+  width: 100%;
+  background: var(--color-emergency-orange);
+  color: #FFFFFF;
+  border: none;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-recalculate:hover {
+  background: #C84620;
+}
+
+.traffic-toast-banner {
+  margin-top: 18px;
+  background: var(--color-emergency-bg);
+  border: 1px solid rgba(228, 87, 46, 0.3);
+  padding: 12px 18px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.toast-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--color-emergency-orange);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.toast-message {
+  font-size: 0.88rem;
+  color: #8C2C10;
+  line-height: 1.45;
+}
+
+/* PANEL 4: ROAD CLOSURE */
+.closure-controls-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.closure-field {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.btn-close-road {
+  background: #DC2626;
+  color: #FFFFFF;
+  border: none;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 10px 22px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-close-road:hover {
+  background: #B91C1C;
+}
+
+.btn-reopen-roads {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-dark);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 10px 22px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-reopen-roads:hover {
+  background: var(--bg-card-alt);
+}
+
+.closure-alert-box {
+  margin-top: 16px;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  border-left: 4px solid #DC2626;
+  padding: 12px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  color: #991B1B;
+}
+
+/* PANEL 5: COMPARE ROUTES TABLE */
+.compare-table-wrap {
+  overflow-x: auto;
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.compare-table th {
+  background: var(--bg-card-subtle);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.compare-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.compare-table tr:hover td {
+  background: #FAF8F5;
+}
+
+.badge-optimal {
+  background: var(--color-route-green-bg);
+  color: var(--color-route-green);
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.badge-unreachable {
+  background: #FEE2E2;
+  color: #DC2626;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+/* PANEL 6: ALGORITHM STATS */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.stat-card {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.s-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.s-value {
+  font-family: var(--font-mono);
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   6. SCENARIOS SECTION (HORIZONTAL CARDS)
+   ========================================================================== */
+.section-scenarios {
+  background: var(--bg-stone);
+  border-top: 1px solid var(--border-color);
+}
+
+.scenarios-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.scenario-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.scenario-box:hover {
+  border-color: var(--color-route-green);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.scenario-box.active {
+  border-color: var(--color-route-green);
+  background: #FCFBF8;
+  border-width: 2px;
+}
+
+.sc-num {
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--color-route-green);
+}
+
+.sc-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.sc-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.sc-cta {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-route-green);
+  margin-top: 8px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 10px;
+}
+
+/* ==========================================================================
+   7. HOW DIJKSTRA POWERS IT (DATA STRUCTURE PIPELINE & MAPPING)
+   ========================================================================== */
+.section-how {
+  background: #EFECE5;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.pipeline-flow-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pipeline-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.p-num {
+  width: 22px;
+  height: 22px;
+  background: var(--color-route-green-bg);
+  color: var(--color-route-green);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 800;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.p-title {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.p-sub {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.p-arrow {
+  color: var(--text-dim);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.mapping-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+}
+
+.map-item-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.m-icon {
+  font-size: 1.8rem;
+  margin-bottom: 8px;
+}
+
+.m-real {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.m-arrow {
+  color: var(--text-dim);
+  font-size: 1.1rem;
+  margin: 4px 0;
+}
+
+.m-dsa {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-route-green);
+  background: var(--color-route-green-bg);
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+.m-desc {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   8. COMPLEXITY SECTION
+   ========================================================================== */
+.section-complexity {
+  background: #EFECE5;
+  border-top: 1px solid var(--border-color);
+}
+
+.complexity-cards-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.comp-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.comp-type {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.comp-value {
+  font-family: var(--font-mono);
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--color-route-green);
+}
+
+.comp-body {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  border-top: 1px solid var(--border-color);
+  padding-top: 12px;
+  margin-top: 6px;
+}
+
+/* ==========================================================================
+   9. FOOTER
+   ========================================================================== */
+.site-footer {
+  background: var(--text-primary);
+  color: #E2E8F0;
+  padding: 40px 0 30px;
+}
+
+.footer-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.f-icon {
+  font-size: 1.2rem;
+}
+
+.f-name {
+  font-weight: 800;
+  font-size: 1rem;
+  color: #FFFFFF;
+}
+
+.f-sub {
+  font-size: 0.88rem;
+  color: #94A3B8;
+}
+
+.footer-nav {
+  display: flex;
+  gap: 24px;
+}
+
+.footer-nav a {
+  color: #94A3B8;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: color 0.15s ease;
+}
+
+.footer-nav a:hover {
+  color: #FFFFFF;
+}
+
+.footer-meta {
+  font-size: 0.78rem;
+  color: #64748B;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 16px;
+  width: 100%;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (1366px, 1440px, 1920px & Mobile Viewports)
+   ========================================================================== */
+@media (max-width: 1200px) {
+  .mapping-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .traffic-controls-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 992px) {
+  .planner-title {
+    font-size: 1.8rem;
+  }
+  .scenarios-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .complexity-cards-row {
+    grid-template-columns: 1fr;
+  }
+  .viz-metrics-row {
+    grid-template-columns: 1fr;
+  }
+  .pipeline-flow-card {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .nav-links {
+    display: none;
+  }
+  .planner-control-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .control-arrow {
+    text-align: center;
+    padding-top: 0;
+  }
+  .btn-calculate {
+    margin-top: 6px;
+  }
+  .scenarios-row {
+    grid-template-columns: 1fr;
+  }
+  .mapping-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .traffic-controls-grid {
+    grid-template-columns: 1fr;
+  }
+}
